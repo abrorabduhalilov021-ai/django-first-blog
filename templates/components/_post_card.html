@@ -1,0 +1,26 @@
+<div class="card my-3">
+  {% if post.preview %}
+  <img src="{{ post.preview.url }}" class="card-img-top" alt="..." height="350">
+  {% else %}
+  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQP-mwLRjzjgNRXKhLMkPm85kJ4zCIZ-MIKjw&s" class="card-img-top" alt="..." height="350">
+  {% endif %}
+  <div class="card-body">
+    <h5 class="card-title">{{ post.title }}</h5>
+    <p class="card-text">{{ post.short_description }}</p>
+  </div>
+  <ul class="list-group list-group-flush">
+    <li class="list-group-item">
+      <b>Создано: </b>{{ post.created_at }}
+    </li>
+    <li class="list-group-item">
+      <b>Кол-во просмотров: </b>{{ post.views_quantity }}
+    </li>
+    <li class="list-group-item">
+      <b>Автор: </b><a href="{% url 'author_profile' post.author.username %}">{{ post.author }}</a>
+    </li>
+  </ul>
+  <div class="card-body">
+    <a href="{% url 'post_details' post.slug %}" class="card-link">Подробнее</a>
+    <a href="{% url 'report' post.slug %}" class="card-link">Пожаловаться</a>
+  </div>
+</div>

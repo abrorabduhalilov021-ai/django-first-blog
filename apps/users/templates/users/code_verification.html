@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}
+verification
+{% endblock %}
+
+{% block content %}
+
+<form action="" method="post">
+
+    {% csrf_token %}
+    <p>Напишите код</p>
+    <input type="text" name="verification" class="form-control">
+
+    <button class="btn btn-dark">send</button>
+
+</form>
+
+{% endblock %}

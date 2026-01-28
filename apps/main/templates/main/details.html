@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{{ post.title }}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"/>
+<style>
+    .swiper {
+      width: 100%;
+      height: 100%;
+    }
+
+    .swiper-slide {
+      text-align: center;
+      font-size: 18px;
+      background: #444;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .swiper-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .swiper {
+      width: 100%;
+      height: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .swiper-slide {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .mySwiper2 {
+      height: 80%;
+      width: 100%;
+    }
+
+    .mySwiper {
+      height: 20%;
+      box-sizing: border-box;
+      padding: 10px 0;
+    }
+
+    .mySwiper .swiper-slide {
+      width: 25%;
+      height: 100%;
+      opacity: 0.4;
+    }
+
+    .mySwiper .swiper-slide-thumb-active {
+      opacity: 1;
+    }
+
+    .swiper-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+
+
+
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-6">
+        <div style="--swiper-navigation-color: #fff; --swiper-pagination-color: #fff" class="swiper mySwiper2">
+            <div class="swiper-wrapper">
+                {% for post_photo in post.images.all %}
+                <div class="swiper-slide">
+                    <img src="{{ post_photo.image.url }}"/>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+        </div>
+        <div thumbsSlider="" class="swiper mySwiper">
+            <div class="swiper-wrapper">
+                {% for post_photo in post.images.all %}
+                <div class="swiper-slide">
+                    <img src="{{ post_photo.image.url }}"/>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        <h1 class="text-center mb-4">
+            {{ post.title }}
+        </h1>
+        <ul class="list-group list-group-action">
+            <li class="list-group-item list-group-item-action">
+                <b>Категория: </b>{{ post.category.title }}
+            </li>
+            <li class="list-group-item list-group-item-action">
+                <b>Автор: </b>{{ post.author.username | title }}
+            </li>
+            <li class="list-group-item list-group-item-action">
+                <b>Кол-во просмотров: </b>{{ post.views_quantity }}
+            </li>
+            <li class="list-group-item list-group-item-action">
+                <b>Кол-во лайков: </b>{{ post.likes.author.count }}
+            </li>
+            <li class="list-group-item list-group-item-action">
+                <b>Кол-во дизлайков: </b>{{ post.dislikes.author.count }}
+            </li>
+            <li class="list-group-item list-group-item-action">
+                <b>Кол-во комментариев: </b>{{ post.comments.all.count }}
+            </li>
+            <li class="list-group-item list-group-item-action">
+                <b>Дата создания: </b>{{ post.created_at }}
+            </li>
+        </ul>
+        <div class="mt-4 d-flex gap-3">
+            {% if request.user == post.author %}
+            <a href="{% url 'update-post' post.slug %}" class="btn btn-warning">Изменить</a>
+            <a href="{% url 'delete-post' post.slug %}" class="btn btn-danger">Удалить</a>
+            {% endif %}
+            {% if request.user.is_authenticated and request.user != post.author %}
+            <a href="{% url 'vote' post.id 'add_like' %}" class="btn btn-success">
+                {% if not request.user in post.likes.author.all %}
+                <i class="bi bi-hand-thumbs-up"></i>
+                {% else %}
+                <i class="bi bi-hand-thumbs-up-fill"></i>
+                {% endif %}
+            </a>
+            <a href="{% url 'vote' post.id 'add_dislike' %}" class="btn btn-danger">
+                {% if not request.user in post.dislikes.author.all %}
+                <i class="bi bi-hand-thumbs-down"></i>
+                {% else %}
+                <i class="bi bi-hand-thumbs-down-fill"></i>
+                {% endif %}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<div class="mt-4">
+    <h2 class="text-center mb-4">Полное описание</h2>
+    <i>{{ post.full_description }}</i>
+</div>
+<div class="mt-4">
+    <h2 class="text-center mb-4">Комментарии</h2>
+    <div class="row row-gap-4">
+        {% for comment in post.comments.all %}
+        <div class="col-6">
+            {% include 'components/_comment_card.html' %}
+        </div>
+        {% empty %}
+        <h3 class="text-center my-4">Комментариев пока нет</h3>
+        {% endfor %}
+    </div>
+
+    {% if request.user.is_authenticated %}
+    <form action="" class="my-4" method="post">
+        {% csrf_token %}
+        <label for="">Комментарий</label>
+        <textarea name="comment" id="" cols="30" rows="10" class="form-control"></textarea>
+        <button class="btn btn-dark mt-4">Отправить</button>
+    </form>
+    {% else %}
+    <p class="text-center my-4">
+        Только авторизованные пользователи могут оставлять комментарии.
+        <a href="{% url 'login' %}">Войдите</a> или
+        <a href="{% url 'registration' %}">зарегестрируйте</a> новый аккаунт
+    </p>
+    {% endif %}
+    <div class="container row row-gap-3 d-flex">
+        <h2 class="text-center">
+            Несколько похожих постов
+        </h2>
+        {% if posts %}
+        {% for post in posts %}
+        <div class="col-4">
+            {% include 'components/_post_card.html' %}
+        </div>
+        {% endfor %}
+        {% else %}
+        <div>
+            <h3 class="text-center">Нет похожих постов</h3>
+        </div>
+        {% endif %}
+        {% include 'components/_pagination.html' %}
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+<script>
+    var swiper = new Swiper(".mySwiper", {
+      spaceBetween: 10,
+      slidesPerView: 4,
+      freeMode: true,
+      watchSlidesProgress: true,
+    });
+    var swiper2 = new Swiper(".mySwiper2", {
+      spaceBetween: 10,
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
+      thumbs: {
+        swiper: swiper,
+      },
+    });
+
+
+
+</script>
+{% endblock %}
