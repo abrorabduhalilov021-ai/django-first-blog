@@ -90,3 +90,4 @@ db.sqlite
 db.sqlite3
 .idea/
 media/
+venv/
